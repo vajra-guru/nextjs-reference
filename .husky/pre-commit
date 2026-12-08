@@ -1,0 +1,5 @@
+if git diff --cached --quiet --diff-filter=ACMR; then
+  npm run verify
+else
+  npm exec -- lint-staged --hide-unstaged
+fi

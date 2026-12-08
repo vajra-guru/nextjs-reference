@@ -1,0 +1,29 @@
+@layer reset {
+  :root {
+    color-scheme: light dark;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body,
+  h1,
+  p {
+    margin: 0;
+  }
+  button {
+    font: inherit;
+  }
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+  }
+}
+
+/* biome-ignore lint/suspicious/noUnknownAtRules: StyleX inserts the compiled styles here. */
+@stylex;
