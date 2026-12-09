@@ -21,6 +21,8 @@ npm run dev
 - 在需要特殊選擇器時，可直接於元件旁新增並匯入 `*.module.css`。
 - 需要瀏覽器互動的元件可參考 `src/app/start-guide.tsx`。
 
+套用到新專案時，一起替換示範頁面、`navigation.ts` 導覽項目與 `tests/e2e/smoke.spec.ts` 的範例流程；依產品的重要行為與已重現缺陷逐步增加測試。更新相關說明，避免為了保留示範測試而保留不需要的功能。GitHub Pages 是此 reference 的展示部署，改用其他平台時可調整或移除該部署段落。
+
 ## 驗證與建置
 
 ```sh
@@ -40,7 +42,7 @@ Biome 負責 lint 與格式化。執行 `npm run format` 可直接套用格式�
 
 [AGENTS.md](AGENTS.md) 保留共通原則與入口；專案 Skills 放在 `.agents/skills/`，只有相關任務才需要載入：
 
-- [frontend-review](.agents/skills/frontend-review/SKILL.md)：依 diff 與直接使用者檢查正確性、邊界與可移除的複雜度；重要變更使用獨立 review。
+- [frontend-review](.agents/skills/frontend-review/SKILL.md)：依 diff 與直接使用者檢查正確性、架構與責任是否清晰、命名與資料流是否易讀、修改成本及可移除的複雜度；重要變更使用獨立 review。
 - [browser-qa](.agents/skills/browser-qa/SKILL.md)：用 agent-browser 實際操作 UI，檢查鍵盤、焦點、可觀察結果與 RWD，發現問題後修正並重測。
 
 CLI 版本已固定在 devDependencies 與 lockfile。`npm ci` 後，首次使用時下載瀏覽器：
@@ -59,11 +61,13 @@ npm run browser -- --session qa-example set viewport 390 844
 npm run browser -- --session qa-example close
 ```
 
-每個任務使用不同 session，必要時加上 `--headed` 觀看操作。Skills 內定義了實際驗收與 RWD 步驟；操作成功不等於行為通過。視覺檢查要打開截圖確認，產物放在不納入 Git 的 `artifacts/browser-qa/`。上述 npm 指令可用於 PowerShell、macOS 與 Linux；PowerShell 操作 snapshot ref 時請加引號，例如 `"@e3"`。
+每個任務使用不同 session，必要時加上 `--headed` 觀看操作。Skills 內定義了實際驗收與 RWD 步驟；操作成功不等於行為通過。視覺檢查要打開截圖確認，暫存於不納入 Git 的 `artifacts/browser-qa/`；需要說明問題或交付 review 證據時再保留／上傳。上述 npm 指令可用於 PowerShell、macOS 與 Linux；PowerShell 操作 snapshot ref 時請加引號，例如 `"@e3"`。
 
 CLI 的 `skills get core` 提供與已安裝版本相符的操作說明，因此不需要另裝全域 CLI、MCP 或複製上游 Skill。功能探索使用 agent-browser；已確立的重要流程交給 Playwright Test 重複執行。
 
-## E2E 回歸測試
+## 最小 E2E 範例
+
+`tests/e2e/smoke.spec.ts` 只保留一個可替換的使用者流程：以手機觸控展開選單並前往 Button 頁。它使用 Pixel 5 的 Chromium 模擬設定，在 641px 驗證先前發現的選單溢位問題，展示「操作 → 可觀察結果」的測試方式。沒有裝置矩陣或固定成功截圖；這個案例不代表完整功能、RWD、Safari 或真機覆蓋。
 
 首次安裝 Playwright 的 Chromium，然後建置並測試：
 
@@ -75,13 +79,13 @@ npm run test:e2e
 
 Playwright 自行啟動 `127.0.0.1:3100` 的 production server，結束後關閉；不需先執行 `npm start`，也不會重用其他 server。程式變更後先重新建置。這組測試使用一般 Next.js build，執行時不要設定 `PAGES_BASE_PATH`。
 
-測試涵蓋搜尋／導覽、子選單與焦點返回、Disclosure 鍵盤操作、主題保存，以及手機／桌面與斷點附近的版面溢位。Chromium desktop 與 Pixel 5 emulation 不代表真實手機或 Safari 驗證。失敗時的 screenshot／trace 存在 `test-results/`；可用 `npm exec -- playwright show-report` 查看報告。只執行相關案例時可加上 `-- --grep <名稱>`。
+失敗時的 screenshot／trace 存在 `test-results/`；可用 `npm exec -- playwright show-trace <trace.zip 路徑>` 檢查操作紀錄。UI 變更仍由 agent 依 [browser-qa](.agents/skills/browser-qa/SKILL.md) 驗收相關功能、鍵盤操作與桌面／手機版面，之後只把值得重複執行的流程加入測試。
 
 ## GitHub Pages
 
-展示站發布在 [GitHub Pages](https://vajra-guru.github.io/nextjs-reference/)。Pull request 會執行格式、lint、型別檢查、production build、E2E 與 agent-browser smoke check，再建置帶子路徑的靜態展示站。Smoke check 重用 Playwright 下載的 Chromium，實際操作 Disclosure／手機選單，保留桌面與手機截圖供 review。它只驗證工具與基本操作，完整任務 QA 仍依 Skill 執行。
+展示站發布在 [GitHub Pages](https://vajra-guru.github.io/nextjs-reference/)。Pull request 會執行格式、lint、型別檢查、production build 與一個 Playwright smoke case，再建置帶子路徑的靜態展示站。agent-browser 用於 agent 開發時的任務驗收，CI 不再重複執行相同的操作腳本。
 
-瀏覽器測試目前驗證一般 production server；GitHub Pages export 另外做建置檢查。涉及 `basePath` 或部署路徑時，仍需對該 export 做瀏覽器驗證。推送至 `main` 後，GitHub Actions 只在上述檢查通過後部署 `out/`；瀏覽器證據 artifact 保留七天。也可從 Actions 手動重跑 `main` 的 GitHub Pages workflow。
+瀏覽器測試目前驗證一般 production server；GitHub Pages export 另外做建置檢查。涉及 `basePath` 或部署路徑時，仍需對該 export 做瀏覽器驗證。推送至 `main` 後，GitHub Actions 只在上述檢查通過後部署 `out/`；只有 E2E 失敗時才上傳 `test-results/` 診斷檔，保留七天。成功執行不固定保存桌面／手機截圖。也可從 Actions 手動重跑 `main` 的 GitHub Pages workflow。
 
 新 repo 初次啟用時，在 Settings → Pages → Build and deployment 將 Source 設成 GitHub Actions。Workflow 從 repo 名稱取得展示站的子路徑。若使用自訂網域的根路徑，將 workflow 的 `PAGES_BASE_PATH` 設為空字串。
 
