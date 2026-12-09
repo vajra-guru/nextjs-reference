@@ -156,3 +156,10 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 next-env.d.ts
+
+# Browser QA and Playwright output
+artifacts/browser-qa/
+.agent-browser/
+test-results/
+playwright-report/
+playwright/.auth/

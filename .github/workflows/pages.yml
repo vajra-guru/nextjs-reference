@@ -13,9 +13,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       HUSKY: "0"
-      PAGES_BASE_PATH: /${{ github.event.repository.name }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -26,6 +26,52 @@ jobs:
       - run: npm run format:check
       - run: npm run verify
       - run: npm run build
+      - run: npm exec -- playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Exercise agent-browser and capture responsive layouts
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          export AGENT_BROWSER_EXECUTABLE_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")"
+          browser=(npm run --silent browser -- --session "ci-${GITHUB_RUN_ID}")
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/browser-qa-server.log" 2>&1 &
+          server_pid=$!
+          trap '"${browser[@]}" close || true; kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3100/ > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:3100/ > /dev/null
+          mkdir -p artifacts/browser-qa
+          "${browser[@]}" open http://127.0.0.1:3100
+          "${browser[@]}" set viewport 1440 900
+          "${browser[@]}" snapshot -i
+          "${browser[@]}" find role button click --name "如何開始客製化？"
+          "${browser[@]}" wait --text "設定品牌色。"
+          "${browser[@]}" screenshot artifacts/browser-qa/desktop.png
+          "${browser[@]}" set viewport 390 844
+          "${browser[@]}" find role button click --name "瀏覽頁面"
+          "${browser[@]}" find role option click --name "Components" --exact
+          "${browser[@]}" snapshot -i
+          "${browser[@]}" eval "if (document.documentElement.scrollWidth > document.documentElement.clientWidth + 1) throw new Error('Horizontal page overflow')"
+          "${browser[@]}" screenshot artifacts/browser-qa/mobile-menu.png
+          "${browser[@]}" console > artifacts/browser-qa/console.txt
+          "${browser[@]}" errors > artifacts/browser-qa/errors.txt
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-qa-evidence
+          path: |
+            test-results/
+            artifacts/browser-qa/
+            ${{ runner.temp }}/browser-qa-server.log
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Build GitHub Pages export
+        run: npm run build
+        env:
+          PAGES_BASE_PATH: /${{ github.event.repository.name }}
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:

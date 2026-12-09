@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend Review"
+  short_description: "Review frontend changes for correctness and simplicity"
+  default_prompt: "Use $frontend-review to review the current diff and its affected consumers."

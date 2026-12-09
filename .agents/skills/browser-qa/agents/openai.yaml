@@ -1,0 +1,4 @@
+interface:
+  display_name: "Browser QA"
+  short_description: "Test real user journeys and responsive layouts"
+  default_prompt: "Use $browser-qa to test the affected UI journeys and responsive layouts with agent-browser."

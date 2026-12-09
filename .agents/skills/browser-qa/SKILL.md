@@ -1,0 +1,53 @@
+---
+
+name: browser-qa
+description: Validate user-facing changes through real browser interaction with agent-browser CLI. Use for UI acceptance, exploratory testing, keyboard and focus checks, responsive web design (RWD), visual verification and reproducing frontend bugs after changes to pages, navigation, components or styles.
+---
+
+# Browser QA
+
+## Prepare only what the task needs
+
+1. Derive a short set of journeys and observable outcomes from the request, diff and affected consumers. Include relevant negative/empty/error states; avoid testing unrelated features.
+2. Read the browser setup in [README.md](../../../README.md). Use the pinned local CLI through `npm run browser -- ...`. Load its version-matched guide once with `npm run browser -- skills get core`; load specific command help/references only as needed.
+3. Reuse a server only after verifying its checkout and URL. Otherwise start this checkout with `npm run dev`; use a fresh production build when validating build/deployment behavior. Record the actual URL, build mode and revision/working-tree state. Never mistake the deployed site for an uncommitted candidate.
+4. Choose a task-specific `--session` and pass it on every browser command. Use local test data and isolated browser state. Parallel QA workers need distinct sessions; preserve state only when testing persistence.
+
+## Exercise the real user journey
+
+Use browser clicks, typing, scrolling and keyboard input. For QA, do not substitute WebMCP, HTTP replay, direct API calls, DOM-triggered clicks or application-state mutation for user actions. Read-only DOM evaluation is useful for measurements and diagnosis.
+
+```sh
+npm run browser -- --session qa-task open http://localhost:3000
+npm run browser -- --session qa-task snapshot -i
+```
+
+Replace `qa-task` and the URL with the task's session and verified server. Act on refs returned by the current snapshot; quote refs such as `"@e3"` for PowerShell. Re-snapshot after navigation or meaningful UI changes. Prefer role/label locators when a ref is unavailable.
+
+- Compare the observed result with the expected URL, visible content or control state after each meaningful action. A successful click command is not a passing test.
+- `snapshot -i` omits noninteractive text. Use a scoped compact snapshot (for example `snapshot -c -s "main"`) or targeted reads to verify content, success messages and empty states.
+- Wait for the expected element/text/URL instead of fixed sleeps or generic network-idle waits.
+- Test Tab/Shift+Tab reachability and visible focus; exercise Enter/Space, arrows and Escape where the widget supports them. Verify overlay dismissal and focus return.
+- Inspect `console` and `errors`, including initial-load failures. Use targeted network diagnostics only to investigate a concrete failure. Distinguish pre-existing issues from regressions.
+
+## Verify responsive layouts visually
+
+Exercise affected journeys at desktop and phone widths, including open menus/dialogs and validation states. Start with 1440×900 and 390×844; include 320px and an intermediate width for layout changes. Inspect the actual CSS breakpoints and check both sides when responsive behavior changes.
+
+```sh
+npm run browser -- --session qa-task set viewport 390 844
+npm run browser -- --session qa-task snapshot -i
+npm run browser -- --session qa-task screenshot artifacts/browser-qa/mobile.png
+npm run browser -- --session qa-task eval "({viewport: innerWidth, page: document.documentElement.scrollWidth})"
+```
+
+Create `artifacts/browser-qa/` if needed. Open and inspect representative desktop/phone screenshots; saving a screenshot alone does not verify appearance. Check page overflow, clipping, overlap, wrapping, readable content, reachable controls, overlay placement and visible focus. A width measurement alone cannot establish visual quality. Capture relevant changed states rather than every click.
+
+Resize within a journey when layout transitions matter. Viewport resizing does not emulate touch or Safari; use a separate device-emulated session for touch-specific behavior and report the exact browser/emulation tested. Do not claim real-device or full accessibility coverage from this pass.
+
+## Fix, retain and report
+
+- During implementation, fix in-scope defects and repeat the failing journey plus affected checks. In review-only work, return reproducible findings. Record setup blockers as unverified coverage, never as passes.
+- Retain only valuable repeatable journeys or bug regressions in `tests/e2e/` using Playwright Test. Run affected tests against a fresh build; do not replace exploratory/visual QA with the test runner.
+- Keep screenshots and diagnostics under ignored `artifacts/browser-qa/`; keep browser state and credentials out of Git. Close only this task's session and stop only servers it started.
+- Report the tested candidate/URL, journeys, expected vs actual results, browser/viewports, inspected screenshots, runtime issues, fixes/retests and remaining gaps. Reuse the PR/delivery summary; no separate QA registry is needed.
