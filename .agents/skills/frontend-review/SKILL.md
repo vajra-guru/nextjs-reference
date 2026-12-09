@@ -1,7 +1,7 @@
 ---
 
 name: frontend-review
-description: Review non-trivial frontend diffs for correctness, regressions and unnecessary complexity. Use for code reviews and before delivering changes to components, routes, shared styles, state, data flow or frontend configuration. Select review lenses from the changed behavior and its consumers.
+description: Review non-trivial frontend diffs for correctness, architectural clarity, readability, maintainability and unnecessary complexity. Use for code reviews and before delivering changes to components, routes, shared styles, state, data flow or frontend configuration. Select review depth from the changed behavior and its consumers.
 ---
 
 # Frontend review
@@ -14,27 +14,29 @@ description: Review non-trivial frontend diffs for correctness, regressions and 
 
 ## Select relevant lenses
 
-Always check correctness and minimality. Apply the other lenses only when the diff affects that boundary; skip unrelated checks without creating a checklist artifact.
+Always check correctness, minimality and readability/maintainability in changed code. Inspect architecture when responsibilities, dependencies or data flow change. Apply other lenses only to affected boundaries; keep review depth proportional to the diff.
 
-| Lens            | Look for                                                                                                                                            |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Correctness     | Acceptance gaps, regressions, state transitions and affected consumers; reproduce suspected bugs where practical.                                   |
-| Architecture    | Server/Client boundaries, ownership, data flow and colocated code; avoid moving whole pages to the client for one interaction.                      |
-| Minimality      | Removable layers, duplicated state/configuration, unnecessary dependencies and speculative extension points.                                        |
-| Maintainability | Clear names and contracts, direct data flow, useful reuse and cleanup of superseded paths.                                                          |
-| Accessibility   | Semantic controls, accessible names, keyboard reachability, visible focus, focus return and overlay behavior.                                       |
-| UX / RWD        | Applicable loading/error/empty states, narrow-screen reachability, wrapping, clipping and feedback after actions.                                   |
-| Performance     | Unnecessary client JavaScript, serial/repeated requests and effects that duplicate derived state; measure before claiming a performance regression. |
-| Security        | Client-exposed secrets, unsafe HTML/URLs and missing server-side authorization/validation when those surfaces change.                               |
-| Validation      | Checks that exercise the changed behavior, meaningful assertions, relevant negative cases and honest coverage limits.                               |
+| Lens                          | Look for                                                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Correctness                   | Acceptance gaps, regressions, state transitions and affected consumers; reproduce suspected bugs where practical.                                            |
+| Architecture                  | Clear component/module responsibilities, feature ownership, dependency direction and Server/Client boundaries; colocate related code.                        |
+| Minimality                    | Removable layers, duplicated state/configuration, unnecessary dependencies and speculative extension points.                                                 |
+| Readability / Maintainability | Intent-revealing names, cohesive functions/components, explicit props/state/effects and straightforward control flow; consistent contracts and current docs. |
+| Accessibility                 | Semantic controls, accessible names, keyboard reachability, visible focus, focus return and overlay behavior.                                                |
+| UX / RWD                      | Applicable loading/error/empty states, narrow-screen reachability, wrapping, clipping and feedback after actions.                                            |
+| Performance                   | Unnecessary client JavaScript, serial/repeated requests and effects that duplicate derived state; measure before claiming a performance regression.          |
+| Security                      | Client-exposed secrets, unsafe HTML/URLs and missing server-side authorization/validation when those surfaces change.                                        |
+| Validation                    | Checks that exercise the changed behavior, meaningful assertions, relevant negative cases and honest coverage limits.                                        |
 
-For minimality, ask:
+For design quality, ask:
 
+- Can the next maintainer locate the owner of a behavior and follow its inputs, state, side effects and output without tracing unnecessary layers?
+- Would a change to this behavior stay within its owning code, or require coordinating unrelated modules? Address concrete coupling; avoid speculative extensibility.
 - Would removing this abstraction still satisfy the current requirement?
 - Can an existing component, React, Next.js, Ariakit or a Web Platform API do this directly?
 - Which present consumer needs the dependency, configuration or extension point?
 
-Prefer the simpler design only when it preserves correctness, accessibility and required behavior. Accept that no useful simplification may remain; do not propose unrelated rewrites or sacrifice clarity for fewer lines.
+Prefer the simpler design when it preserves correctness, accessibility and required behavior. Clean code should make intent and future edits easier to understand, not merely shorten the diff. Accept that no useful simplification may remain; avoid unrelated rewrites and subjective style findings without a concrete readability or maintenance cost.
 
 ## Findings and closure
 

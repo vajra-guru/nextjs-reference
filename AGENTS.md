@@ -6,7 +6,7 @@ Reusable website starter for AI-assisted development: Next.js, Ariakit and Style
 
 - Read `git status --short` and the relevant diff; preserve existing user changes.
 - Define the outcome and observable acceptance. Read the closest implementation and its direct consumers; load other context only when needed. Setup: [README.md](README.md). Commands: [package.json](package.json).
-- Use the smallest design that satisfies the current need. Prefer deletion, reuse and native APIs before new abstractions or dependencies.
+- Use the smallest clear design that satisfies the current need. Keep responsibilities, names and data flow explicit; prefer readability over fewer lines, and reuse/native APIs before new abstractions or dependencies.
 - Keep pages/layouts as Server Components and isolate browser interaction in small Client Components. Colocate page-specific code; extract shared components or features when actual consumers need them.
 - Use semantic HTML and Ariakit keyboard/focus behavior. Colocate StyleX styles; share values through `src/styles/tokens.stylex.ts`. Use CSS Modules when needed.
 
@@ -14,8 +14,8 @@ Reusable website starter for AI-assisted development: Next.js, Ariakit and Style
 
 - Run relevant checks: `npm run format:check`, `npm run verify`; build after routing, styles or configuration changes. Run affected E2E tests against a fresh production build; setup is in README.
 - For user-visible changes, use [browser-qa](.agents/skills/browser-qa/SKILL.md) to exercise real UI journeys and responsive layouts with agent-browser. Documentation-only changes need no browser pass.
-- For non-trivial code changes, use [frontend-review](.agents/skills/frontend-review/SKILL.md). Native reviews must also inspect the current diff and consumers for regressions and removable complexity. Use an independent review for shared behavior, architecture or security changes.
-- Fix material findings, rerun affected checks and review the updated diff. Retain regression tests for important behavior or reproduced bugs; avoid tests that merely mirror code.
+- For non-trivial code changes, use [frontend-review](.agents/skills/frontend-review/SKILL.md). Native reviews must also inspect the current diff and consumers for correctness, clear ownership, readability, maintainability and removable complexity. Use an independent review for shared behavior, architecture or security changes.
+- Fix material findings, rerun affected checks and review the updated diff. Keep durable tests for important product behavior or reproduced bugs. When adapting this starter, replace demo pages, navigation and their example tests together; update affected docs.
 - Report changed behavior, checks actually run, browser/viewport coverage and remaining gaps. Never call unexecuted checks passing. Follow the requested PR/merge scope and existing repository gates.
 
 <!-- BEGIN:nextjs-agent-rules -->

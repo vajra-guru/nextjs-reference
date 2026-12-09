@@ -41,13 +41,13 @@ npm run browser -- --session qa-task screenshot artifacts/browser-qa/mobile.png
 npm run browser -- --session qa-task eval "({viewport: innerWidth, page: document.documentElement.scrollWidth})"
 ```
 
-Create `artifacts/browser-qa/` if needed. Open and inspect representative desktop/phone screenshots; saving a screenshot alone does not verify appearance. Check page overflow, clipping, overlap, wrapping, readable content, reachable controls, overlay placement and visible focus. A width measurement alone cannot establish visual quality. Capture relevant changed states rather than every click.
+Create `artifacts/browser-qa/` if needed. Open and inspect representative desktop/phone screenshots for the affected layout; saving a screenshot alone does not verify appearance. Check page overflow, clipping, overlap, wrapping, readable content, reachable controls, overlay placement and visible focus. A width measurement alone cannot establish visual quality. Capture relevant changed states rather than every click. These are temporary inspection aids; retain or upload them when a finding or review handoff needs evidence. Routine success screenshots and visual baselines are not required CI steps.
 
 Resize within a journey when layout transitions matter. Viewport resizing does not emulate touch or Safari; use a separate device-emulated session for touch-specific behavior and report the exact browser/emulation tested. Do not claim real-device or full accessibility coverage from this pass.
 
 ## Fix, retain and report
 
 - During implementation, fix in-scope defects and repeat the failing journey plus affected checks. In review-only work, return reproducible findings. Record setup blockers as unverified coverage, never as passes.
-- Retain only valuable repeatable journeys or bug regressions in `tests/e2e/` using Playwright Test. Run affected tests against a fresh build; do not replace exploratory/visual QA with the test runner.
+- Retain valuable repeatable journeys or bug regressions in `tests/e2e/` using Playwright Test; keep the starter example replaceable as the product changes. Run affected tests against a fresh build. Passing the small CI smoke does not replace task-specific functional, keyboard or RWD acceptance.
 - Keep screenshots and diagnostics under ignored `artifacts/browser-qa/`; keep browser state and credentials out of Git. Close only this task's session and stop only servers it started.
 - Report the tested candidate/URL, journeys, expected vs actual results, browser/viewports, inspected screenshots, runtime issues, fixes/retests and remaining gaps. Reuse the PR/delivery summary; no separate QA registry is needed.
