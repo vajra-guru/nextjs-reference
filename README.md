@@ -17,6 +17,8 @@ npm run dev
 
 新增或修改元件前，閱讀[元件實作規範](docs/components.md)：依需求選擇原生 HTML／Ariakit、保留 props 與 ref 的組合能力、明確管理狀態，並遵循 StyleX 樣式合併與覆寫契約。指南連到現有實作與官方文件，供開發者與 agent 共用。
 
+調整路由、Server／Client 資料流、快取、metadata、資源或部署時，閱讀 [Next.js 實作規範](docs/nextjs.md) 的相關段落。先核對已安裝版本與部署模式，再決定資料新鮮度、互動邊界與驗證方式；新增表單或後端功能時才套用對應規則。目前設定同時支援 Next.js server 與 GitHub Pages 靜態匯出，並未啟用 Cache Components。
+
 - 共用導覽在 `src/app/site-header.tsx`，分類與子頁定義在 `src/app/navigation.ts`。Components 子選單與元件索引共用這份清單，搜尋可直接找到 Button 示範頁。右側可切換明暗主題，預設跟隨系統，手動選擇會儲存在瀏覽器。Tech Stack、Components、Patterns 與 Architecture 各有獨立路由。
 - 在 `src/app/page.tsx` 修改首頁內容，在 `src/app/layout.tsx` 設定語言、標題與描述。
 - 在 `src/styles/tokens.stylex.ts` 修改具型別的品牌色與間距。元件樣式與元件放在一起，透過 `stylex.props` 套用。
