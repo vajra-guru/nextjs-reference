@@ -115,6 +115,8 @@ test("theme selection changes rendered colors and survives reload", async ({
 test("content and the expanded menu fit narrow screens and breakpoint boundaries", async ({
   page,
 }) => {
+  // Allow one part per million for Chromium's fractional-pixel rounding.
+  const viewportRatio = 1 - 1e-6;
   await page.goto("/components/button");
   for (const width of [320, 420, 421, 640, 641, 768, 1440]) {
     await test.step(`viewport ${width}px`, async () => {
@@ -122,10 +124,10 @@ test("content and the expanded menu fit narrow screens and breakpoint boundaries
       const trigger = page
         .getByRole("navigation", { name: "主要導覽" })
         .getByRole("button", { name: "Button" });
-      await expect(trigger).toBeInViewport({ ratio: 1 });
+      await expect(trigger).toBeInViewport({ ratio: viewportRatio });
       await expect(
         page.getByRole("button", { name: "清除", exact: true }),
-      ).toBeInViewport({ ratio: 1 });
+      ).toBeInViewport({ ratio: viewportRatio });
       await expect
         .poll(() =>
           page.evaluate(
@@ -143,10 +145,10 @@ test("content and the expanded menu fit narrow screens and breakpoint boundaries
       const childSearch = page.getByRole("combobox", {
         name: "搜尋 Components",
       });
-      await expect(childSearch).toBeInViewport({ ratio: 1 });
+      await expect(childSearch).toBeInViewport({ ratio: viewportRatio });
       await expect(
         page.getByRole("option", { name: "Button", exact: true }),
-      ).toBeInViewport({ ratio: 1 });
+      ).toBeInViewport({ ratio: viewportRatio });
       await expect
         .poll(() =>
           page.evaluate(
