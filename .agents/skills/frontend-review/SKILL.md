@@ -9,7 +9,7 @@ description: Review non-trivial frontend diffs for correctness, architectural cl
 ## Establish the scope
 
 1. Read the requested outcome, acceptance criteria and current diff. Identify the base revision; include relevant staged, unstaged and new files. Preserve unrelated work.
-2. Follow imports to affected consumers and the closest working example. For component APIs, state or styles, apply [Component authoring](../../../docs/components.md). Read only relevant installed-version documentation and tests. Do not load the entire repository or every reference page.
+2. Follow imports to affected consumers and the closest working example. For component APIs, state or styles, apply [Component authoring](../../../docs/components.md). For routing, Server/Client data flow, caching, metadata/assets or deployment, apply the relevant [Next.js implementation](../../../docs/nextjs.md) rules. Read only relevant installed-version documentation and tests. Do not load the entire repository or every reference page.
 3. Review the actual candidate. Use the native review facility or a separate reviewer session when independence is required; label self-review honestly. A skill invocation alone is not an independent review.
 
 ## Select relevant lenses
