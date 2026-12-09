@@ -114,7 +114,8 @@ test("theme selection changes rendered colors and survives reload", async ({
 
 test("content and the expanded menu fit narrow screens and breakpoint boundaries", async ({
   page,
-}) => {
+  isMobile,
+}, testInfo) => {
   // Allow one part per million for Chromium's fractional-pixel rounding.
   const viewportRatio = 1 - 1e-6;
   await page.goto("/components/button");
@@ -128,15 +129,10 @@ test("content and the expanded menu fit narrow screens and breakpoint boundaries
       await expect(
         page.getByRole("button", { name: "清除", exact: true }),
       ).toBeInViewport({ ratio: viewportRatio });
+      // Mobile layout viewports may themselves expand to accommodate overflow.
       await expect
-        .poll(() =>
-          page.evaluate(
-            () =>
-              document.documentElement.scrollWidth -
-              document.documentElement.clientWidth,
-          ),
-        )
-        .toBeLessThanOrEqual(1);
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBeLessThanOrEqual(width + 1);
 
       await trigger.click();
       await page
@@ -150,14 +146,14 @@ test("content and the expanded menu fit narrow screens and breakpoint boundaries
         page.getByRole("option", { name: "Button", exact: true }),
       ).toBeInViewport({ ratio: viewportRatio });
       await expect
-        .poll(() =>
-          page.evaluate(
-            () =>
-              document.documentElement.scrollWidth -
-              document.documentElement.clientWidth,
-          ),
-        )
-        .toBeLessThanOrEqual(1);
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBeLessThanOrEqual(width + 1);
+      if (isMobile && width === 641) {
+        await page.screenshot({
+          path: testInfo.outputPath("mobile-menu-641.png"),
+          scale: "css",
+        });
+      }
       await childSearch.press("Escape");
       await page
         .getByRole("combobox", { name: "搜尋所有頁面" })
