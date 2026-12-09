@@ -2,6 +2,12 @@
 
 Reusable website starter for AI-assisted development: Next.js, Ariakit and StyleX.
 
+## Task ownership and completion
+
+- The primary agent owns the requested outcome through implementation, integration, validation, findings resolution and delivery. Delegation does not transfer that responsibility.
+- Declare the task complete only when observable acceptance is verified, applicable checks pass, required reviews are complete with no unresolved material findings, and the requested delivery is fulfilled. Verification and review evidence must cover the current candidate; optional suggestions alone do not block completion.
+- If a required check or independent review is unavailable, continue useful in-scope work and report the remaining verification as pending, with its blocker. Do not substitute self-review for required independent review or present unverified work as complete.
+
 ## Implement
 
 - Read `git status --short` and the relevant diff; preserve existing user changes.
