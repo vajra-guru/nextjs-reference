@@ -26,7 +26,7 @@ Reusable website starter for AI-assisted development: Next.js, Ariakit and Style
 ## Verify and deliver
 
 - Run relevant checks: `npm run format:check`, `npm run verify`; build after routing, styles or configuration changes. Run affected E2E tests against a fresh production build; setup is in README.
-- For user-visible changes, use [browser-qa](.agents/skills/browser-qa/SKILL.md) to exercise real UI journeys and responsive layouts with agent-browser. Documentation-only changes need no browser pass.
+- For user-visible changes, use [browser-qa](.agents/skills/browser-qa/SKILL.md) to exercise real UI journeys and responsive layouts. Documentation-only changes need no browser pass.
 - For non-trivial code changes, use [frontend-review](.agents/skills/frontend-review/SKILL.md). Native reviews must also inspect the current diff and consumers for correctness, clear ownership, readability, maintainability and removable complexity. Use an independent review for shared behavior, architecture or security changes.
 - Fix material findings, rerun affected checks and review the updated diff. Keep durable tests for important product behavior or reproduced bugs. When adapting this starter, replace demo pages, navigation and their example tests together; update affected docs.
 - Report changed behavior, checks actually run, browser/viewport coverage and remaining gaps. Never call unexecuted checks passing. Follow the requested PR/merge scope and existing repository gates.

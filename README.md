@@ -19,7 +19,7 @@ npm run dev
 
 調整路由、Server／Client 資料流、快取、metadata、資源或部署時，閱讀 [Next.js 實作規範](docs/nextjs.md) 的相關段落。先核對已安裝版本與部署模式，再決定資料新鮮度、互動邊界與驗證方式；新增表單或後端功能時才套用對應規則。目前設定同時支援 Next.js server 與 GitHub Pages 靜態匯出，並未啟用 Cache Components。
 
-- 共用導覽在 `src/app/site-header.tsx`，分類與子頁定義在 `src/app/navigation.ts`。Components 子選單與元件索引共用這份清單，搜尋可直接找到 Button 示範頁。右側可切換明暗主題，預設跟隨系統，手動選擇會儲存在瀏覽器。Tech Stack、Components、Patterns 與 Architecture 各有獨立路由。
+- 共用導覽在 `src/app/site-header.tsx`，分類與子頁定義在 `src/app/navigation.ts`。Components 子選單與元件索引共用這份清單，搜尋可直接找到 Button 示範頁；子選單提供返回與總覽入口。右側可切換明暗主題，預設跟隨系統，手動選擇會儲存在瀏覽器。Tech Stack、Components、Patterns 與 Architecture 各有獨立路由。
 - 在 `src/app/page.tsx` 修改首頁內容，在 `src/app/layout.tsx` 設定語言、標題與描述。
 - 在 `src/styles/tokens.stylex.ts` 修改具型別的品牌色與間距。元件樣式與元件放在一起，透過 `stylex.props` 套用。
 - 在需要特殊選擇器時，可直接於元件旁新增並匯入 `*.module.css`。
@@ -55,7 +55,7 @@ Biome 負責 lint 與格式化。執行 `npm run format` 可直接套用格式�
 [AGENTS.md](AGENTS.md) 保留共通原則與入口；專案 Skills 放在 `.agents/skills/`，只有相關任務才需要載入：
 
 - [frontend-review](.agents/skills/frontend-review/SKILL.md)：依 diff 與直接使用者檢查正確性、架構與責任是否清晰、命名與資料流是否易讀、修改成本及可移除的複雜度；重要變更使用獨立 review。
-- [browser-qa](.agents/skills/browser-qa/SKILL.md)：用 agent-browser 實際操作 UI，檢查鍵盤、焦點、可觀察結果與 RWD，發現問題後修正並重測。
+- [browser-qa](.agents/skills/browser-qa/SKILL.md)：預設用 agent-browser 實際操作 UI，檢查鍵盤、焦點、可觀察結果與 RWD；工具不可用時可採用等價的瀏覽器工具，維持相同驗收與證據要求。
 
 CLI 版本已固定在 devDependencies 與 lockfile。`npm ci` 後，首次使用時下載瀏覽器：
 
@@ -79,7 +79,7 @@ CLI 的 `skills get core` 提供與已安裝版本相符的操作說明，因此
 
 ## 最小 E2E 範例
 
-`tests/e2e/smoke.spec.ts` 只保留一個可替換的使用者流程：以手機觸控展開選單並前往 Button 頁。它使用 Pixel 5 的 Chromium 模擬設定，在 641px 驗證先前發現的選單溢位問題，展示「操作 → 可觀察結果」的測試方式。沒有裝置矩陣或固定成功截圖；這個案例不代表完整功能、RWD、Safari 或真機覆蓋。
+`tests/e2e/smoke.spec.ts` 保留兩個可替換的回歸案例：手機導覽在 641px 檢查選單溢位，再切到 390px 驗證返回、Escape 與子頁／總覽導覽；另一個案例以鍵盤確認共用 Button 的明暗主題焦點外框。手機流程使用 Pixel 5 的 Chromium 模擬設定。沒有裝置矩陣或固定成功截圖；這些案例不代表完整功能、RWD、Safari、真機或無障礙覆蓋。
 
 首次安裝 Playwright 的 Chromium，然後建置並測試：
 
@@ -95,7 +95,7 @@ Playwright 自行啟動 `127.0.0.1:3100` 的 production server，結束後關閉
 
 ## GitHub Pages
 
-展示站發布在 [GitHub Pages](https://vajra-guru.github.io/nextjs-reference/)。Pull request 會執行格式、lint、型別檢查、production build 與一個 Playwright smoke case，再建置帶子路徑的靜態展示站。agent-browser 用於 agent 開發時的任務驗收，CI 不再重複執行相同的操作腳本。
+展示站發布在 [GitHub Pages](https://vajra-guru.github.io/nextjs-reference/)。Pull request 會執行格式、lint、型別檢查、production build 與 Playwright 回歸案例，再建置帶子路徑的靜態展示站。agent-browser 用於 agent 開發時的任務驗收，CI 不再重複執行相同的操作腳本。同一 ref 的 workflow 共用 concurrency，將建置與部署一起排隊，避免重疊建置先後完成造成的部署順序問題。
 
 瀏覽器測試目前驗證一般 production server；GitHub Pages export 另外做建置檢查。涉及 `basePath` 或部署路徑時，仍需對該 export 做瀏覽器驗證。推送至 `main` 後，GitHub Actions 只在上述檢查通過後部署 `out/`；只有 E2E 失敗時才上傳 `test-results/` 診斷檔，保留七天。成功執行不固定保存桌面／手機截圖。也可從 Actions 手動重跑 `main` 的 GitHub Pages workflow。
 

@@ -6,6 +6,7 @@ const styles = stylex.create({
   button: {
     backgroundColor: tokens.accent,
     color: tokens.paper,
+    outlineColor: tokens.ink,
     borderWidth: 0,
     borderRadius: 4,
     paddingBlock: 12,
