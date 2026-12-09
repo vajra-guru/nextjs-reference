@@ -210,6 +210,7 @@ export function SiteHeader() {
           <Popover
             store={popover}
             aria-label="瀏覽頁面"
+            fixed
             gutter={8}
             unmountOnHide
             {...stylex.props(styles.panel)}
