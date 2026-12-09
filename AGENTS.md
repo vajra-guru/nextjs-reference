@@ -10,6 +10,12 @@ Reusable website starter for AI-assisted development: Next.js, Ariakit and Style
 - Keep pages/layouts as Server Components and isolate browser interaction in small Client Components. Colocate page-specific code; extract shared components or features when actual consumers need them.
 - Use semantic HTML and Ariakit keyboard/focus behavior. Colocate StyleX styles; share values through `src/styles/tokens.stylex.ts`. Use CSS Modules when needed.
 
+## React Compiler
+
+- [next.config.mjs](next.config.mjs) enables React Compiler in its default inference mode. Write PascalCase components and `use…` Hooks. Use ordinary expressions and inline handlers for new code. Eligible client code is optimized automatically without a `"use memo"` directive.
+- Keep render pure, treat props and state as immutable, and call Hooks at the top level. Put interaction side effects in event handlers. Effects that synchronize external systems should declare all reactive dependencies and work even if React discards a cached value.
+- Preserve existing `memo`, `useMemo` and `useCallback` unless their removal is tested. For new manual memoization, identify the measured cost or the consumer that needs control over identity. When reviewing a compiler diagnostic or a suspected regression, follow the [project example and verification steps](README.md#react-compiler).
+
 ## Verify and deliver
 
 - Run relevant checks: `npm run format:check`, `npm run verify`; build after routing, styles or configuration changes. Run affected E2E tests against a fresh production build; setup is in README.

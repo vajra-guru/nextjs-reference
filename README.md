@@ -38,6 +38,14 @@ Biome 負責 lint 與格式化。執行 `npm run format` 可直接套用格式�
 
 開發與正式建置均使用 Turbopack。StyleX 透過 Babel 轉換元件樣式，並由 PostCSS 產生 CSS。詳見 [StyleX 的 Next.js 整合文件](https://stylexjs.com/docs/learn/installation/nextjs/)。
 
+## React Compiler
+
+一般建置與 GitHub Pages 匯出都由 `next.config.mjs` 的 `reactCompiler: true` 啟用 React Compiler。Next.js 載入 `babel-plugin-react-compiler`，React 19 提供 runtime。Compiler 採預設的 `infer` 模式，辨識符合慣例的元件與自訂 Hook，在用戶端重新渲染時重用計算結果、回呼或 JSX。頁面與 layout 繼續使用 Server Components，需要瀏覽器互動時才建立 Client Component。[Next.js 設定](https://nextjs.org/docs/app/api-reference/config/next-config-js/reactCompiler) · [React 推斷模式](https://react.dev/reference/react-compiler/compilationMode)
+
+- **寫新功能**時，可參考 `MenuPane`。它在 render 直接依 `query` 和頁面清單篩選結果，並將 inline handler 傳給選項。新增搜尋條件時沿用這個寫法即可。這類計算只讀取 props 和 state，像移動焦點這類副作用則放在觸發操作的事件處理函式。[導覽元件](src/app/site-header.tsx) · [Rules of React](https://react.dev/reference/rules)
+- **需要手動 memo 時**，先找出發生延遲的互動，用 React DevTools Profiler 比較前後差異。如果目的是避免 Effect 反覆訂閱，優先在 Effect 內建立訂閱參數，並完整列出真正影響訂閱的依賴。既有的 `useMemo`、`useCallback` 或 `memo` 可以保留，移除前要重測其使用者的行為。[React 對手動 memo 的建議](https://react.dev/learn/react-compiler/introduction#what-should-i-do-about-usememo-usecallback-and-reactmemo)
+- **驗證或排錯時**，執行 `npm run verify` 查看 Biome 的 `useReactCompiler` 診斷。Compiler 可能略過個別元件，因此要確認某個元件有被最佳化，可在 `npm run dev` 的 React DevTools Components 面板找該元件的 **Memo ✨**，或檢查該元件的 client build 輸出是否有 memo cache。遇到可重現的行為差異時，可暫時在該函式開頭加 `"use no memo"` 重跑原操作，定位原因、修正後移除並重測。[Biome 規則](https://biomejs.dev/linter/rules/use-react-compiler/) · [驗證安裝](https://react.dev/learn/react-compiler/installation#verify-your-setup) · [React 排錯流程](https://react.dev/learn/react-compiler/debugging)
+
 ## Agent 開發與瀏覽器驗證
 
 [AGENTS.md](AGENTS.md) 保留共通原則與入口；專案 Skills 放在 `.agents/skills/`，只有相關任務才需要載入：

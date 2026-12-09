@@ -1,11 +1,10 @@
 /** @type {import("next").NextConfig} */
-const config =
-  process.env.PAGES_BASE_PATH !== undefined
-    ? {
-        output: "export",
-        basePath: process.env.PAGES_BASE_PATH,
-        trailingSlash: true,
-      }
-    : {};
+const config = { reactCompiler: true };
+
+if (process.env.PAGES_BASE_PATH !== undefined) {
+  config.output = "export";
+  config.basePath = process.env.PAGES_BASE_PATH;
+  config.trailingSlash = true;
+}
 
 export default config;
