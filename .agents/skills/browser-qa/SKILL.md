@@ -34,6 +34,14 @@ Replace `qa-task` and the URL with the task's session and verified server. Act o
 
 Exercise affected journeys at desktop and phone widths, including open menus/dialogs and validation states. Start with 1440×900 and 390×844; include 320px and an intermediate width for layout changes. Inspect the actual CSS breakpoints and check both sides when responsive behavior changes.
 
+For typography or layout changes, also check content resilience:
+
+- Use representative content lengths, including long headings, labels, URLs and validation messages where relevant. Check the languages the product supports. Keep required content readable; fix the cause of clipping instead of masking it with page-level overflow hiding. Preserve intentional local scrolling when the content needs it.
+- Verify text enlargement or browser zoom up to 200% without losing content or functionality. Record the actual method and level tested; viewport resizing alone does not establish zoom coverage.
+- Where sticky or fixed UI is present, scroll and navigate by keyboard through the affected journey. Keep focused controls visible and reachable, and check that visual rearrangement preserves a meaningful reading and focus order.
+
+References: W3C guidance on [Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html), [Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) and [Focus Not Obscured](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html).
+
 ```sh
 npm run browser -- --session qa-task set viewport 390 844
 npm run browser -- --session qa-task snapshot -i
