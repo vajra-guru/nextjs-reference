@@ -75,6 +75,13 @@ const styles = stylex.create({
   inactivePane: {
     display: { default: "block", "@media (max-width: 640px)": "none" },
   },
+  paneActions: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    marginBlockEnd: 8,
+  },
   input: {
     width: "100%",
     font: "inherit",
@@ -252,6 +259,23 @@ export function SiteHeader() {
                   }
                 }}
               >
+                <div {...stylex.props(styles.paneActions)}>
+                  <button
+                    type="button"
+                    onClick={back}
+                    aria-label="返回所有頁面"
+                    {...stylex.props(styles.trigger)}
+                  >
+                    返回
+                  </button>
+                  <Link
+                    href={expanded.href}
+                    onNavigate={() => popover.hide()}
+                    {...stylex.props(styles.item)}
+                  >
+                    {expanded.label} 總覽
+                  </Link>
+                </div>
                 <MenuPane
                   pages={expanded.children}
                   title={`搜尋 ${expanded.label}`}

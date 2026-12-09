@@ -1,7 +1,7 @@
 ---
 
 name: browser-qa
-description: Validate user-facing changes through real browser interaction with agent-browser CLI. Use for UI acceptance, exploratory testing, keyboard and focus checks, responsive web design (RWD), visual verification and reproducing frontend bugs after changes to pages, navigation, components or styles.
+description: Validate user-facing changes through real browser interaction, using agent-browser CLI by default. Use for UI acceptance, exploratory testing, keyboard and focus checks, responsive web design (RWD), visual verification and reproducing frontend bugs after changes to pages, navigation, components or styles.
 ---
 
 # Browser QA
@@ -9,9 +9,9 @@ description: Validate user-facing changes through real browser interaction with 
 ## Prepare only what the task needs
 
 1. Derive a short set of journeys and observable outcomes from the request, diff and affected consumers. Include relevant negative/empty/error states; avoid testing unrelated features.
-2. Read the browser setup in [README.md](../../../README.md). Use the pinned local CLI through `npm run browser -- ...`. Load its version-matched guide once with `npm run browser -- skills get core`; load specific command help/references only as needed.
+2. Read the browser setup in [README.md](../../../README.md). Default to the pinned local CLI through `npm run browser -- ...`; load its version-matched guide once with `npm run browser -- skills get core`. If unavailable, use an available browser tool that meets the same candidate, interaction and evidence requirements. The CLI examples below are tool-specific; load command help/references only as needed.
 3. Reuse a server only after verifying its checkout and URL. Otherwise start this checkout with `npm run dev`; use a fresh production build when validating build/deployment behavior. Record the actual URL, build mode and revision/working-tree state. Never mistake the deployed site for an uncommitted candidate.
-4. Choose a task-specific `--session` and pass it on every browser command. Use local test data and isolated browser state. Parallel QA workers need distinct sessions; preserve state only when testing persistence.
+4. Use local test data and isolated browser state for each task and parallel QA worker. With agent-browser, choose a task-specific `--session` and pass it on every command; use equivalent isolation with other tools. Preserve state only when testing persistence.
 
 ## Exercise the real user journey
 
@@ -58,4 +58,4 @@ Resize within a journey when layout transitions matter. Viewport resizing does n
 - During implementation, fix in-scope defects and repeat the failing journey plus affected checks. In review-only work, return reproducible findings. Record setup blockers as unverified coverage, never as passes.
 - Retain valuable repeatable journeys or bug regressions in `tests/e2e/` using Playwright Test; keep the starter example replaceable as the product changes. Run affected tests against a fresh build. Passing the small CI smoke does not replace task-specific functional, keyboard or RWD acceptance.
 - Keep screenshots and diagnostics under ignored `artifacts/browser-qa/`; keep browser state and credentials out of Git. Close only this task's session and stop only servers it started.
-- Report the tested candidate/URL, journeys, expected vs actual results, browser/viewports, inspected screenshots, runtime issues, fixes/retests and remaining gaps. Reuse the PR/delivery summary; no separate QA registry is needed.
+- Report the actual tool, tested candidate/URL, journeys, expected vs actual results, browser/viewports, inspected screenshots, runtime issues, fixes/retests and remaining gaps. Reuse the PR/delivery summary; no separate QA registry is needed.
