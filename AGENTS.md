@@ -8,7 +8,7 @@ Reusable website starter for AI-assisted development: Next.js, Ariakit and Style
 - Define the outcome and observable acceptance. Read the closest implementation and its direct consumers; load other context only when needed. Setup: [README.md](README.md). Commands: [package.json](package.json).
 - Use the smallest clear design that satisfies the current need. Keep responsibilities, names and data flow explicit; prefer readability over fewer lines, and reuse/native APIs before new abstractions or dependencies.
 - Keep pages/layouts as Server Components and isolate browser interaction in small Client Components. Colocate page-specific code; extract shared components or features when actual consumers need them.
-- Use semantic HTML and Ariakit keyboard/focus behavior. Colocate StyleX styles; share values through `src/styles/tokens.stylex.ts`. Use CSS Modules when needed.
+- Before adding or changing components, read [Component authoring](docs/components.md) for Ariakit composition, state ownership and StyleX contracts. Use semantic HTML, colocated styles and shared tokens; check APIs against the installed versions.
 
 ## React Compiler
 
